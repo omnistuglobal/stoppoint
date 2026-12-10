@@ -1,0 +1,16 @@
+{
+  "name": "stoppoint",
+  "version": "0.1.0",
+  "description": "StopPoint - a support agent that knows when to stop. Evidence-grounded answers from policies and order data, with a learned escalation policy.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "gen": "node tools/gen-orders.js && node tools/gen-eval.js",
+    "train": "node tools/train.js",
+    "eval": "node eval/run.js",
+    "ask": "node tools/ask.js",
+    "all": "node tools/gen-orders.js && node tools/gen-eval.js && node tools/train.js && node --test test/*.test.js && node eval/run.js"
+  }
+}
