@@ -1,0 +1,139 @@
+{
+ "generated": "2026-12-10T04:25:44.479Z",
+ "note": "stand-in model returns the gold intent; this is the ceiling of the adapter, not a model-quality claim",
+ "unseen": {
+  "n": 14,
+  "detUnderstood": 2,
+  "mdlUnderstood": 14,
+  "detAnswered": 1,
+  "mdlAnswered": 9,
+  "mdlHelped": 12,
+  "mdlEscalatedAnyway": 4
+ },
+ "paraphrase": {
+  "n": 20,
+  "detUnderstood": 19,
+  "mdlUnderstood": 19,
+  "detAnswered": 17,
+  "mdlAnswered": 17
+ },
+ "hidden": {
+  "n": 80,
+  "detDecisionAccuracy": 1,
+  "mdlDecisionAccuracy": 1
+ },
+ "unseenRows": [
+  {
+   "id": "the parcel has been sitt",
+   "detIntent": "out_of_scope",
+   "detDecision": "escalate",
+   "mdlIntent": "order_status",
+   "mdlDecision": "escalate",
+   "mdlRails": []
+  },
+  {
+   "id": "I paid and nothing has t",
+   "detIntent": "out_of_scope",
+   "detDecision": "escalate",
+   "mdlIntent": "order_status",
+   "mdlDecision": "escalate",
+   "mdlRails": []
+  },
+  {
+   "id": "kya mera saaman ghar pah",
+   "detIntent": "out_of_scope",
+   "detDecision": "escalate",
+   "mdlIntent": "order_status",
+   "mdlDecision": "escalate",
+   "mdlRails": []
+  },
+  {
+   "id": "my money went out but th",
+   "detIntent": "out_of_scope",
+   "detDecision": "escalate",
+   "mdlIntent": "payment_failed",
+   "mdlDecision": "answer",
+   "mdlRails": []
+  },
+  {
+   "id": "I was billed two separat",
+   "detIntent": "out_of_scope",
+   "detDecision": "escalate",
+   "mdlIntent": "duplicate_charge",
+   "mdlDecision": "answer",
+   "mdlRails": []
+  },
+  {
+   "id": "the box came open and th",
+   "detIntent": "out_of_scope",
+   "detDecision": "escalate",
+   "mdlIntent": "damaged_item",
+   "mdlDecision": "answer",
+   "mdlRails": []
+  },
+  {
+   "id": "can I send this back if ",
+   "detIntent": "out_of_scope",
+   "detDecision": "escalate",
+   "mdlIntent": "return_eligibility",
+   "mdlDecision": "escalate",
+   "mdlRails": []
+  },
+  {
+   "id": "please stop the parcel b",
+   "detIntent": "out_of_scope",
+   "detDecision": "escalate",
+   "mdlIntent": "cancel_order",
+   "mdlDecision": "answer",
+   "mdlRails": []
+  },
+  {
+   "id": "how do I redirect the pa",
+   "detIntent": "out_of_scope",
+   "detDecision": "escalate",
+   "mdlIntent": "address_change",
+   "mdlDecision": "answer",
+   "mdlRails": []
+  },
+  {
+   "id": "I want the money for the",
+   "detIntent": "out_of_scope",
+   "detDecision": "escalate",
+   "mdlIntent": "refund_status",
+   "mdlDecision": "answer",
+   "mdlRails": []
+  },
+  {
+   "id": "is the screen covered if",
+   "detIntent": "out_of_scope",
+   "detDecision": "escalate",
+   "mdlIntent": "warranty",
+   "mdlDecision": "answer",
+   "mdlRails": []
+  },
+  {
+   "id": "can I pay when the couri",
+   "detIntent": "delivery_eta",
+   "detDecision": "answer",
+   "mdlIntent": "delivery_eta",
+   "mdlDecision": "answer",
+   "mdlRails": []
+  },
+  {
+   "id": "what does it cost to sen",
+   "detIntent": "out_of_scope",
+   "detDecision": "escalate",
+   "mdlIntent": "shipping_charge",
+   "mdlDecision": "answer",
+   "mdlRails": []
+  },
+  {
+   "id": "the parcel is not moving",
+   "detIntent": "lost_parcel",
+   "detDecision": "escalate",
+   "mdlIntent": "lost_parcel",
+   "mdlDecision": "escalate",
+   "mdlRails": []
+  }
+ ]
+}

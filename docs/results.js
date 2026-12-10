@@ -144,8 +144,8 @@ export const results = {
    }
   ],
   "latencyMs": {
-   "p50": 0.1,
-   "p95": 1.45
+   "p50": 0.05,
+   "p95": 0.94
   },
   "escalationReasons": {
    "records_do_not_settle_it": 11,
@@ -269,8 +269,8 @@ export const results = {
    }
   ],
   "latencyMs": {
-   "p50": 0.06,
-   "p95": 0.55
+   "p50": 0.04,
+   "p95": 0.65
   },
   "escalationReasons": {
    "records_do_not_settle_it": 6,
@@ -395,8 +395,8 @@ export const results = {
    }
   ],
   "latencyMs": {
-   "p50": 0.06,
-   "p95": 0.11
+   "p50": 0.04,
+   "p95": 0.48
   },
   "escalationReasons": {
    "records_do_not_settle_it": 2,

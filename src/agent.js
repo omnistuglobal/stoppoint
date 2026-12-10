@@ -20,8 +20,7 @@ export function createAgent({ policies, orders, model, threshold }) {
   const weights = model;
   const cut = threshold ?? (model && model.threshold) ?? 0.5;
 
-  function ask(question) {
-    const intent = parseIntent(question);
+  function run(question, intent) {
     const retrieval = policy.index.search(question, 5);
     const coverage = retrieval[0] ? policy.index.coverage(question, retrieval[0].id) : 0;
     const conflict = detectConflict(policy.clauses, question);
@@ -122,7 +121,40 @@ export function createAgent({ policies, orders, model, threshold }) {
     }
   }
 
-  return { ask, policy, store };
+  function ask(question) {
+    return run(question, parseIntent(question));
+  }
+
+  // The optional model path. A model may only name the intent when the deterministic parser
+  // sees nothing at all; order ids, rupee amounts and every safety signal still come from the
+  // text, so the rails run on facts the model cannot touch. Rephrasing happens last and the
+  // verifier runs again on the rephrased text, so a model cannot put a number on screen that
+  // the evidence does not contain.
+  async function askWithModel(question, llm) {
+    const det = parseIntent(question);
+    let intent = det;
+    let usedModel = false;
+    if (det.intent === "out_of_scope" && llm && llm.parseIntents) {
+      const hint = await llm.parseIntents(question);
+      if (hint && hint.intent && hint.intent !== "out_of_scope") {
+        intent = { ...det, intent: hint.intent, confidence: hint.confidence };
+        usedModel = true;
+      }
+    }
+    const result = run(question, intent);
+    result.model = { usedForIntent: usedModel, intent: usedModel ? intent.intent : null, rephrased: false };
+    if (result.decision === "answer" && llm && llm.rephrase) {
+      const text = await llm.rephrase({ question, answer: result.answer, evidence: result.evidence });
+      if (text) {
+        const check = verifyAnswer({ ...result, answer: text });
+        if (check.ok) { result.answer = text; result.model.rephrased = true; }
+        else { result.model.rephraseRejected = check.issues; }
+      }
+    }
+    return result;
+  }
+
+  return { ask, askWithModel, policy, store };
 }
 
 function mergeEvidence(list) {
