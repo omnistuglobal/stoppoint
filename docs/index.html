@@ -84,6 +84,13 @@
     .ev { font-size: 13px; }
     #presets { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; margin-top: 6px; }
     #presets button { white-space: nowrap; flex: 0 0 auto; }
+    /* A four-column table cannot show its numbers on a phone, so each row
+       becomes a small labelled block instead of a sideways scroll. */
+    #metrics thead { display: none; }
+    #metrics tr { display: block; border-bottom: 1px solid var(--line); padding: 7px 0; }
+    #metrics td { display: flex; justify-content: space-between; gap: 10px; border: 0; padding: 1px 0; white-space: normal; }
+    #metrics td:first-child { font-weight: 600; font-size: 13px; }
+    #metrics td:not(:first-child)::before { content: attr(data-k); color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
   }
 </style>
 </head>
