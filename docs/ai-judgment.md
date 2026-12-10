@@ -17,7 +17,7 @@ parser keyword (`data/eval/unseen.js`):
 | hidden | 80 | decision accuracy 1.000 -> 1.000 | |
 
 The stand-in model in that run returns the intent a competent reader would pick. It measures the ceiling the adapter
-buys, not how good any vendor's model is. Five of the twelve rescued cases still end in a handover, because the
+buys, not how good any vendor's model is. Four of the twelve rescued cases still end in a handover, because the
 message names no order and a clause-level answer is all the records support.
 
 **Phrasing an answer that is already grounded.** `rephrase()` rewrites a finished answer in warmer language and
