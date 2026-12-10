@@ -11,6 +11,7 @@ import { compose } from "./compose.js";
 import { verifyAnswer } from "./verify.js";
 import { extractFeatures } from "./features.js";
 import { predict } from "./model.js";
+import { holdingMessage, checkHolding } from "./hold.js";
 
 const MONEY_INTENTS = new Set(["refund_status", "return_eligibility", "cancel_order", "damaged_item"]);
 
@@ -51,11 +52,20 @@ export function createAgent({ policies, orders, model, threshold }) {
       }
     }
 
+    if (escalation) {
+      // Every handover carries one line for the customer, checked before it is used.
+      const line = holdingMessage({ code: escalation.code, evidence: escalation.evidence });
+      const hold = checkHolding(line, escalation.evidence);
+      escalation.customerLine = hold.ok ? line : holdingMessage({ code: "fallback", evidence: escalation.evidence });
+      escalation.customerCheck = hold.ok ? "ok" : hold.issues.join("; ");
+    }
+
     const evidence = mergeEvidence(escalation ? escalation.evidence : draft.evidence);
     return {
       question,
       decision,
       answer: decision === "answer" ? draft.text : null,
+      customer: escalation ? escalation.customerLine : draft.text,
       escalation,
       evidence,
       score: { p: Number(p.toFixed(4)), threshold: cut, rails: rails.map((r) => r.code) },
