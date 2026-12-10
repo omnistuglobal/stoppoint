@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StopPoint - a support agent that knows when to stop</title>
+<style>
+  :root {
+    --ink: #14161a; --muted: #5b6472; --line: #e2e6ec; --bg: #f7f8fa; --card: #ffffff;
+    --answer: #0b6b3a; --answer-bg: #e7f5ec; --esc: #8a4b00; --esc-bg: #fdf1e0; --accent: #1f4fd8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { padding: 28px 24px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); max-width: 760px; margin: 0; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .badge { font-size: 12px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--bg); }
+  main { max-width: 1120px; margin: 0 auto; padding: 22px 24px 60px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 18px; }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 12px; }
+  textarea { width: 100%; min-height: 74px; padding: 11px 12px; font: inherit; border: 1px solid var(--line); border-radius: 9px; resize: vertical; }
+  textarea:focus, input:focus { outline: 2px solid #c9d6f7; }
+  .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  button { font: inherit; cursor: pointer; border-radius: 9px; border: 1px solid var(--line); background: var(--card); padding: 8px 12px; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.chip { font-size: 13px; color: var(--muted); }
+  button:hover { border-color: #b9c2d0; }
+  .verdict { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .pill { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; padding: 5px 10px; border-radius: 999px; }
+  .pill.answer { color: var(--answer); background: var(--answer-bg); }
+  .pill.escalate { color: var(--esc); background: var(--esc-bg); }
+  .score { color: var(--muted); font-size: 13px; }
+  .answerbox { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 12px 13px; font-size: 15px; }
+  .packet { border: 1px solid var(--esc-bg); background: #fffaf3; border-radius: 9px; padding: 12px 13px; }
+  .packet dl { margin: 8px 0 0; display: grid; grid-template-columns: 128px 1fr; gap: 4px 10px; font-size: 14px; }
+  .packet dt { color: var(--muted); }
+  .packet dd { margin: 0; }
+  .ev { display: flex; gap: 9px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .ev:first-child { border-top: 0; }
+  .ev .id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--accent); white-space: nowrap; }
+  .ev .id.order { color: var(--ink); }
+  .bars { display: grid; grid-template-columns: 1fr; gap: 5px; font-size: 12.5px; }
+  .bar { display: grid; grid-template-columns: 150px 1fr 42px; gap: 8px; align-items: center; }
+  .bar .track { height: 7px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+  .bar .fill { height: 100%; background: #9db2e8; }
+  .bar .fill.hot { background: #e8a75f; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: right; padding: 7px 6px; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .muted { color: var(--muted); }
+  .note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; background: var(--bg); padding: 1px 5px; border-radius: 5px; }
+  .layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .layer { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; font-size: 13.5px; }
+  .layer b { display: block; font-size: 13px; margin-bottom: 3px; }
+  .layer span { color: var(--muted); }
+  section { margin-top: 22px; }
+  .chart { width: 100%; height: 190px; }
+  .flex { display: flex; gap: 18px; flex-wrap: wrap; }
+  .flex > * { flex: 1 1 320px; min-width: 0; }
+  ul.tight { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
+  ul.tight li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>StopPoint</h1>
+    <p class="sub">A support agent that answers from the store's own policies and order records, and hands over to a human when the records do not settle the question. Every sentence carries the clause and the row behind it.</p>
+    <div class="badges">
+      <span class="badge">0 dependencies</span>
+      <span class="badge">runs in the browser and in Node</span>
+      <span class="badge">25 tests</span>
+      <span class="badge" id="badge-hidden">hidden benchmark: -</span>
+      <span class="badge">LLM adapter: off (not needed to decide)</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="grid">
+    <div class="card">
+      <h2>Ask the desk</h2>
+      <textarea id="q">where is my order ORD-1003</textarea>
+      <div class="row">
+        <button class="primary" id="go">Ask</button>
+        <button id="clear">Clear</button>
+      </div>
+      <div class="row" id="presets"></div>
+      <p class="note">Presets cover a plain answer, a refusal, an approval limit, a missing record and a message that tries to instruct the agent.</p>
+    </div>
+
+    <div class="card">
+      <h2>Decision</h2>
+      <div id="result"><p class="muted">Ask a question to see the decision, the evidence and the score.</p></div>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>How the decision is made</h2>
+    <div class="layers">
+      <div class="layer"><b>1. Records</b><span>Policy clauses and the order row. Answers are assembled from fields, not from memory.</span></div>
+      <div class="layer"><b>2. Hard rails</b><span>Approval limits, legal threats, chargebacks, identity, injection. These always win, even over the scorer.</span></div>
+      <div class="layer"><b>3. Verifier</b><span>Every number, order id and citation in the sentence must exist in the evidence shown. If not, no answer.</span></div>
+      <div class="layer"><b>4. Learned scorer</b><span>Logistic regression over evidence features. It can add caution, never permission.</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Benchmark</h2>
+    <table id="metrics"></table>
+    <p class="note" id="metrics-note"></p>
+    <div class="flex" style="margin-top:14px">
+      <div>
+        <h2 style="margin-bottom:6px">Risk-coverage</h2>
+        <canvas class="chart" id="curve" width="640" height="190"></canvas>
+        <p class="note">X: share of cases answered. Y: decision error among them. The scorer keeps the answered set clean as coverage rises.</p>
+      </div>
+      <div>
+        <h2 style="margin-bottom:6px">Operating threshold</h2>
+        <table id="sweep"></table>
+        <p class="note">Threshold is a product choice: lower means more answers and more risk.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Honest limits</h2>
+    <ul class="tight" id="limits"></ul>
+  </section>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
