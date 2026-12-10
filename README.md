@@ -7,7 +7,7 @@ It answers customer questions from the store's own policy clauses and order rows
 Live demo: https://omnistuglobal.github.io/stoppoint/
 
 ```
-node --test test/*.test.js   # 25 tests, no dependencies
+node --test test/*.test.js   # 31 tests, no dependencies
 node eval/run.js         # the benchmark table below
 node tools/ask.js "where is my order ORD-1003"
 python3 -m http.server   # then open http://localhost:8000/docs/
