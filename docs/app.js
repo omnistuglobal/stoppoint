@@ -102,6 +102,7 @@ const METRIC_ROWS = [
   ["AURC (lower is better)", "aurc"]
 ];
 const fmt = (v) => (v == null ? "-" : typeof v === "number" ? String(v) : v);
+const SHORT = ["dev", "hidden", "paraphrase", "hand-written"];
 const slices = [
   ["dev (trained on)", results.dev],
   ["hidden", results.hidden],
@@ -109,7 +110,7 @@ const slices = [
   ["hand-written", results.handwritten]
 ];
 $("metrics").innerHTML = `<thead><tr><th>metric</th>${slices.map(([n]) => `<th>${n}</th>`).join("")}</tr></thead><tbody>` +
-  METRIC_ROWS.map(([label, key]) => `<tr><td>${label}</td>${slices.map(([, s]) => `<td>${fmt(s[key])}</td>`).join("")}</tr>`).join("") +
+  METRIC_ROWS.map(([label, key]) => `<tr><td>${label}</td>${slices.map(([n, s], i) => `<td data-k="${SHORT[i]}" title="${n}">${fmt(s[key])}</td>`).join("")}</tr>`).join("") +
   `</tbody>`;
 $("metrics-note").textContent = `Latency ${results.hidden.latencyMs.p50} ms median, ${results.hidden.latencyMs.p95} ms p95, cost per reply INR 0. Hidden was never used to tune anything. The paraphrase slice was used to confirm the threshold, so its score is optimistic. The hand-written slice was written after the build and run once; its two misses are named in the README and in the limits below.`;
 $("badge-hidden").textContent = `hidden benchmark: ${Math.round(results.hidden.accuracy * 100)}% decision accuracy`;
